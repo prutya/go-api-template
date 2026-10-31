@@ -71,7 +71,7 @@ func NewRouter(
 
 	mux.Route("/account", func(r chi.Router) {
 		r.Post("/refresh-session", account.NewRefreshSessionHandler(config, authenticationService))
-		r.Post("/verify-email", account.NewVerifyEmailHandler(config, authenticationService))
+		r.Post("/verify-email", account.NewVerifyEmailHandler(authenticationService))
 		r.Post("/reset-password", account.NewResetPasswordHandler(config, authenticationService))
 
 		r.Group(func(r chi.Router) {

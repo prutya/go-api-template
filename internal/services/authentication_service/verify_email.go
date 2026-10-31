@@ -13,9 +13,7 @@ func (s *authenticationService) VerifyEmail(
 	ctx context.Context,
 	email string,
 	otp string,
-	userAgent string,
-	ipAddress string,
-) (*CreateTokensResult, error) {
+) error {
 	defer withMinimumAllowedFunctionDuration(ctx, s.config.AuthenticationTimingAttackDelay)()
 
 	logger := logger.MustFromContext(ctx)
@@ -26,17 +24,17 @@ func (s *authenticationService) VerifyEmail(
 		if errors.Is(err, sql.ErrNoRows) {
 			logger.DebugContext(ctx, ErrUserNotFound.Error(), "email", email)
 
-			return nil, ErrUserNotFound
+			return ErrUserNotFound
 		}
 
-		return nil, err
+		return err
 	}
 
 	// Check number of attempts
 	if user.EmailVerificationOtpAttempts >= s.config.AuthenticationEmailVerificationMaxAttempts {
 		logger.DebugContext(ctx, ErrTooManyOTPAttempts.Error(), "user_id", user.ID)
 
-		return nil, ErrTooManyOTPAttempts
+		return ErrTooManyOTPAttempts
 	}
 
 	// Check expiration
@@ -44,44 +42,35 @@ func (s *authenticationService) VerifyEmail(
 		logger.DebugContext(ctx, ErrEmailVerificationNotRequested.Error(), "user_id", user.ID)
 
 		// This should not be null at this point
-		return nil, ErrEmailVerificationNotRequested
+		return ErrEmailVerificationNotRequested
 	}
 
 	if user.EmailVerificationExpiresAt.Time.Before(time.Now().UTC()) {
 		logger.DebugContext(ctx, ErrEmailVerificationExpired.Error(), "user_id", user.ID)
 
-		return nil, ErrEmailVerificationExpired
+		return ErrEmailVerificationExpired
 	}
 
 	otpOk, err := argon2_utils.Compare(otp, user.EmailVerificationOtpDigest)
 	if err != nil {
-		return nil, err
+		return err
 	}
 
 	if !otpOk {
 		logger.DebugContext(ctx, ErrInvalidOTP.Error(), "user_id", user.ID, "otp", otp)
 
 		if err := userRepo.IncrementEmailVerificationAttempts(ctx, user.ID); err != nil {
-			return nil, err
+			return err
 		}
 
-		return nil, ErrInvalidOTP
+		return ErrInvalidOTP
 	}
 
 	if user.EmailVerifiedAt.Valid {
 		logger.DebugContext(ctx, ErrEmailAlreadyVerified.Error(), "user_id", user.ID)
 
-		return nil, ErrEmailAlreadyVerified
+		return ErrEmailAlreadyVerified
 	}
 
-	if err := userRepo.CompleteEmailVerification(ctx, user.ID); err != nil {
-		return nil, err
-	}
-
-	// Log the user in
-	sessionRepo := s.repoFactory.NewSessionRepo(s.db)
-	refreshTokenRepo := s.repoFactory.NewRefreshTokenRepo(s.db)
-	accessTokenRepo := s.repoFactory.NewAccessTokenRepo(s.db)
-
-	return s.createSession(ctx, sessionRepo, refreshTokenRepo, accessTokenRepo, user, userAgent, ipAddress)
+	return userRepo.CompleteEmailVerification(ctx, user.ID)
 }

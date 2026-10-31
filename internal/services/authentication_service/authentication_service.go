@@ -59,15 +59,8 @@ type AuthenticationService interface {
 	Register(ctx context.Context, email string, password string) error
 	RequestNewVerificationEmail(ctx context.Context, email string) error
 	SendVerificationEmail(ctx context.Context, userID string) error
-	// VerifyEmail verifies the email address of a user using the provided token.
-	// If successful, logs the user in directly.
-	VerifyEmail(
-		ctx context.Context,
-		email string,
-		otp string,
-		userAgent string,
-		ipAddress string,
-	) (*CreateTokensResult, error)
+	// VerifyEmail verifies the email address using an OTP without signing the user in.
+	VerifyEmail(ctx context.Context, email string, otp string) error
 	CheckIfEmailIsVerified(ctx context.Context, userID string) error
 	Login(
 		ctx context.Context,
