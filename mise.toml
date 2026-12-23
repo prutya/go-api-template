@@ -1,5 +1,75 @@
 [settings]
 idiomatic_version_file_enable_tools = ["go"]
+task.lock_timeout = "0s"
 
 [tools]
 air = "1.63.1"
+
+[tasks.dev]
+description = "Start development dependencies and run the server, worker, and scheduler with Air"
+lock = ["{{config_root}}/server", "{{config_root}}/worker", "{{config_root}}/scheduler"]
+run = [{ tasks = ["air server", "air worker", "air scheduler"] }]
+
+[tasks."dev:deps"]
+description = "Start PostgreSQL and Redis and wait for both to be healthy"
+run = "docker compose up -d --wait postgres redis"
+
+[tasks."dev:deps:stop"]
+description = "Stop PostgreSQL and Redis"
+run = "docker compose stop postgres redis"
+
+# Connect through template1 because postgres is the database being managed.
+[tasks."db:create"]
+description = "Create the development database without running migrations"
+run = [
+  "docker compose up -d --wait postgres",
+  "docker compose exec -T postgres createdb -U postgres --maintenance-db=template1 postgres",
+]
+
+[tasks."db:drop"]
+description = "Drop the development database"
+run = [
+  "docker compose up -d --wait postgres",
+  "docker compose exec -T postgres dropdb -U postgres --maintenance-db=template1 --if-exists postgres",
+]
+
+[tasks."db:migrate"]
+description = "Apply pending migrations and refresh db/schema.sql"
+run = [
+  "docker compose run --rm dbmate --no-dump-schema migrate",
+  "docker compose run --rm dump_schema",
+]
+
+[tasks."db:seed"]
+description = "Load development data from db/seed.sql"
+run = "docker compose run --rm psql --set=ON_ERROR_STOP=1 --file /db/seed.sql"
+
+[tasks.test]
+description = "Run the Ginkgo test suite with Docker Compose"
+run = "docker compose run --build --rm test"
+
+[tasks.lint]
+description = "Run golangci-lint with Docker Compose"
+run = "docker compose run --build --rm lint"
+
+[tasks.server]
+description = "Run the API server with Air hot reload"
+lock = "{{config_root}}/server"
+run = [{ task = "air", args = ["server"] }]
+
+[tasks.worker]
+description = "Run the background worker with Air hot reload"
+lock = "{{config_root}}/worker"
+run = [{ task = "air", args = ["worker"] }]
+
+[tasks.scheduler]
+description = "Run the job scheduler with Air hot reload"
+lock = "{{config_root}}/scheduler"
+run = [{ task = "air", args = ["scheduler"] }]
+
+# Acquire the service locks before Compose runs and share one dependency check in dev.
+[tasks.air]
+hide = true
+depends = ["dev:deps"]
+usage = 'arg "<service>" { choices "server" "worker" "scheduler" }'
+run = 'air -c ".air.${usage_service}.toml"'

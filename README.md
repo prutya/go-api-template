@@ -62,43 +62,72 @@ mise install
 go mod download
 ```
 
-### 3. Start database and Redis servers
+### 3. Start PostgreSQL and Redis
+
+This starts both services in the background and waits for their health checks to pass.
 
 ```sh
-docker compose up postgres redis
+mise run dev:deps
 ```
 
 ### 4. Run database migrations
 
-The second part of the command is a workaround until `dbmate` image supports
-postgres version 18
+This applies pending migrations with dbmate, then uses PostgreSQL 18's
+`pg_dump` to refresh `db/schema.sql`.
 
 ```sh
-docker compose run --rm dbmate migrate && docker compose run --rm dump_schema
+mise run db:migrate
 ```
 
 ### 5. Seed the database
 
+Run this once after migrating a fresh database. It creates the development
+user `user@example.com` and fails if that email already exists.
+
 ```sh
-docker compose run --rm psql --echo-all --file /db/seed.sql
+mise run db:seed
 ```
 
 ### 6. Start the app
 
+After the initial database setup, `mise run dev` starts PostgreSQL and Redis
+if needed, then runs the server, worker, and scheduler in parallel with Air hot reload.
+
 ```sh
-air -c ./.air.server.toml
+mise run dev
+```
+
+To start services individually, use `mise run server`, `mise run worker`, or
+`mise run scheduler`. Each command starts PostgreSQL and Redis if needed and
+waits for both to be healthy before launching Air.
+
+Within this checkout, each command reserves the services it runs before starting
+Docker Compose. A duplicate invocation exits immediately and shows the PID of
+the active session.
+
+Press Ctrl+C to stop the Air processes. PostgreSQL and Redis keep running
+until you stop them with `mise run dev:deps:stop`.
+
+To run only the server, choose one of the following commands.
+
+```sh
+# With Air hot reload
+mise run server
 
 # Or (without hot reload)
 go run -tags=debug cmd/server/main.go
 ```
 
 ### Recreating the database
-```sh
-# Drop the database
-docker compose run --rm dbmate drop
 
-# Create the database and run migrations
-docker compose run --rm dbmate up
+Stop the app and close any other connections to the development database first.
+`db:drop` asks for confirmation before permanently deleting the database and
+its data. `db:create` creates an empty database. Run migrations separately.
+
+```sh
+mise run db:drop
+mise run db:create
+mise run db:migrate
 ```
 
 ## Running the background jobs processor locally
@@ -108,7 +137,8 @@ Make sure that steps 1-4 from **Running the app locally** are completed
 
 ### 2. Start the worker
 ```sh
-air -c ./.air.worker.toml
+# With Air hot reload
+mise run worker
 
 # Or (without hot reload)
 go run -tags=debug cmd/worker/main.go
@@ -121,7 +151,8 @@ Make sure that steps 1-4 from **Running the app locally** are completed
 
 ### 2. Start the scheduler
 ```sh
-air -c ./.air.scheduler.toml
+# With Air hot reload
+mise run scheduler
 
 # Or (without hot reload)
 go run -tags=debug cmd/scheduler/main.go
@@ -130,12 +161,13 @@ go run -tags=debug cmd/scheduler/main.go
 ## Running tests
 
 ```sh
-docker compose run --build --rm test
+mise run test
 ```
 
 ## Running the linter
+
 ```sh
-docker compose run --build --rm lint
+mise run lint
 ```
 
 ## Building the production image
