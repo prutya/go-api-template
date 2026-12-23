@@ -1,19 +1,19 @@
 x-shared-configuration:
 
   dbmate: &dbmate
-    image: docker.io/amacneil/dbmate:2.28.0
+    image: docker.io/amacneil/dbmate:2.39.0@sha256:cf738768465232029c7f74bf0512f8e7d3a50e074ee59dcdc36843b5916b46a4
     volumes:
       - "${GO_API_TEMPLATE_ROOT:-.}/db:/db"
 
   postgres: &postgres
-    image: docker.io/postgres:18.1-alpine3.22
+    image: docker.io/postgres:19.0-alpine3.25@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: postgres
 
   redis: &redis
-    image: docker.io/valkey/valkey:9.0.0-alpine3.22
+    image: docker.io/valkey/valkey:9.2.2-alpine3.25@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
     environment:
       REDIS_PASSWORD: app_redis_password
 
@@ -73,7 +73,7 @@ services:
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/18/docker
+      - postgres_19_data:/var/lib/postgresql
     networks:
       - app_dev
     healthcheck:
@@ -138,14 +138,14 @@ services:
         condition: service_healthy
 
   lint:
-    image: docker.io/golangci/golangci-lint:v2.16.0-alpine
+    image: docker.io/golangci/golangci-lint:v2.16.0-alpine@sha256:6f57a3cf4ec1cfcfc6d7f17eaf42b139372d760baa4b4ef11323d72d0be28ad5
     volumes:
       - ${GO_API_TEMPLATE_ROOT:-.}:/app
     working_dir: /app
     command: ["golangci-lint", "run", "--verbose"]
 
   asynqmon:
-    image: docker.io/hibiken/asynqmon:0.7.2
+    image: docker.io/hibiken/asynqmon:0.7.2@sha256:ac80bcffd2f9da20d15a8512fc96287e91e13558ad8718df367f0a0e0d0eda81
     platform: linux/amd64
     ports:
       - "127.0.0.1:8080:8080"
@@ -187,7 +187,7 @@ services:
   postgres_test:
     <<: [*postgres]
     volumes:
-      - postgres_test_data:/var/lib/postgresql/18/docker
+      - postgres_19_test_data:/var/lib/postgresql
     networks:
       - app_test
     healthcheck:
@@ -197,8 +197,8 @@ services:
       retries: 5
 
 volumes:
-  postgres_data: {}
-  postgres_test_data:
+  postgres_19_data: {}
+  postgres_19_test_data:
     driver_opts:
       type: tmpfs
       device: tmpfs

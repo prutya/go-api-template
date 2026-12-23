@@ -2,10 +2,10 @@
 -- PostgreSQL database dump
 --
 
-\restrict 6ev9bGhYLAdbo9YFututaKgvX6QeM4FLPsT2m3SR1ZdLJkssApzmGLUcStv45ak
+\restrict Nk3RxbD7PAQWvUuUF35PotNZfbqEAhl4LoEZr0ngWKo6MHVAuWpWfTEB8VP7PjL
 
--- Dumped from database version 18.1
--- Dumped by pg_dump version 18.1
+-- Dumped from database version 19.0
+-- Dumped by pg_dump version 19.0
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -282,16 +282,16 @@ ALTER TABLE ONLY public.sessions
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 6ev9bGhYLAdbo9YFututaKgvX6QeM4FLPsT2m3SR1ZdLJkssApzmGLUcStv45ak
+\unrestrict Nk3RxbD7PAQWvUuUF35PotNZfbqEAhl4LoEZr0ngWKo6MHVAuWpWfTEB8VP7PjL
 
 --
 -- PostgreSQL database dump
 --
 
-\restrict vngFITNTYhjm1cCbNjP8dzwFnf30Tm9Nd94X1ZyncPpYLMsPk9QfFgTqez658GH
+\restrict YE2fRO5mLK28QF6sKDV5sOVwFTJa1k6n7sthB6yGsStdMuNgOg2O6A3iSdxBJHB
 
--- Dumped from database version 18.1
--- Dumped by pg_dump version 18.1
+-- Dumped from database version 19.0
+-- Dumped by pg_dump version 19.0
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
@@ -317,5 +317,4 @@ INSERT INTO public.schema_migrations VALUES ('20251116174456');
 -- PostgreSQL database dump complete
 --
 
-\unrestrict vngFITNTYhjm1cCbNjP8dzwFnf30Tm9Nd94X1ZyncPpYLMsPk9QfFgTqez658GH
-
+\unrestrict YE2fRO5mLK28QF6sKDV5sOVwFTJa1k6n7sthB6yGsStdMuNgOg2O6A3iSdxBJHB

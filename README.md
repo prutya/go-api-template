@@ -72,7 +72,7 @@ mise run dev:deps
 
 ### 4. Run database migrations
 
-This applies pending migrations with dbmate, then uses PostgreSQL 18's
+This applies pending migrations with dbmate, then uses PostgreSQL 19's
 `pg_dump` to refresh `db/schema.sql`.
 
 ```sh
