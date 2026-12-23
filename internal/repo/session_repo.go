@@ -198,7 +198,7 @@ func (r *sessionRepo) GetActiveForUserWithPagination(
 		Where("terminated_at IS NULL").
 		Where("expires_at > ?", time.Now().UTC()).
 		Order("id DESC").
-		Limit(pageSize)
+		Limit(int64(pageSize))
 
 	if beforeSession != nil {
 		query.Where("id < ?", beforeSession.ID)

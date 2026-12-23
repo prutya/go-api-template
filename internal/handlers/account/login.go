@@ -5,6 +5,8 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/go-chi/chi/v5/middleware"
+
 	"prutya/go-api-template/internal/config"
 	"prutya/go-api-template/internal/handlers/account/account_utils"
 	"prutya/go-api-template/internal/handlers/utils"
@@ -45,7 +47,7 @@ func NewLoginHandler(
 			reqBody.Email,
 			reqBody.Password,
 			r.UserAgent(),
-			r.RemoteAddr,
+			middleware.GetClientIP(r.Context()),
 		)
 		if err != nil {
 			logger.MustWarnContext(r.Context(), "Login failed", "error", err.Error())

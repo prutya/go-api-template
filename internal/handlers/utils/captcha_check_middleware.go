@@ -3,6 +3,8 @@ package utils
 import (
 	"net/http"
 
+	"github.com/go-chi/chi/v5/middleware"
+
 	"prutya/go-api-template/internal/services/captcha_service"
 )
 
@@ -18,7 +20,7 @@ func NewCaptchaCheckMiddleware(captchaService captcha_service.CaptchaService) fu
 			}
 
 			// Verify captcha response
-			captchaValid, err := captchaService.Verify(r.Context(), captchaResponse, r.RemoteAddr)
+			captchaValid, err := captchaService.Verify(r.Context(), captchaResponse, middleware.GetClientIP(r.Context()))
 			if err != nil {
 				RenderError(w, r, err)
 				return

@@ -2,6 +2,8 @@ package config
 
 import (
 	"bufio"
+	"fmt"
+	"net/netip"
 	"os"
 	"strings"
 	"time"
@@ -24,6 +26,7 @@ type Config struct {
 	CorsMaxAge           time.Duration `mapstructure:"CORS_MAX_AGE"`
 	ShutdownTimeout      time.Duration `mapstructure:"SHUTDOWN_TIMEOUT"`
 	ListenAddr           string        `mapstructure:"LISTEN_ADDR"`
+	TrustedProxies       []string      `mapstructure:"TRUSTED_PROXIES"`
 	ReadTimeout          time.Duration `mapstructure:"READ_TIMEOUT"`
 	WriteTimeout         time.Duration `mapstructure:"WRITE_TIMEOUT"`
 	ReadHeaderTimeout    time.Duration `mapstructure:"READ_HEADER_TIMEOUT"`
@@ -103,6 +106,7 @@ func Load() (*Config, error) {
 	viper.SetDefault("cors_max_age", 5*time.Minute)
 	viper.SetDefault("shutdown_timeout", 15*time.Second)
 	viper.SetDefault("listen_addr", ":3333")
+	viper.SetDefault("trusted_proxies", []string{})
 	viper.SetDefault("read_timeout", 0)
 	viper.SetDefault("write_timeout", 0)
 	viper.SetDefault("read_header_timeout", 10*time.Second)
@@ -172,6 +176,21 @@ func Load() (*Config, error) {
 	config := &Config{}
 	if err := viper.Unmarshal(config); err != nil {
 		return nil, err
+	}
+
+	// Chi expects CIDRs. Treat a single IP as an exact match.
+	for i, raw := range config.TrustedProxies {
+		value := strings.TrimSpace(raw)
+		if addr, err := netip.ParseAddr(value); err == nil && addr.Zone() == "" {
+			addr = addr.Unmap()
+			config.TrustedProxies[i] = netip.PrefixFrom(addr, addr.BitLen()).String()
+			continue
+		}
+		prefix, err := netip.ParsePrefix(value)
+		if err != nil || prefix.Addr().Is4In6() {
+			return nil, fmt.Errorf("trusted_proxies[%d]: expected an IPv4 or IPv6 address or CIDR, got %q", i, raw)
+		}
+		config.TrustedProxies[i] = prefix.String()
 	}
 
 	config.TransactionalEmailsScalewayRegion = parseScalewayRegion(config.TransactionalEmailsScalewayRegionRaw)

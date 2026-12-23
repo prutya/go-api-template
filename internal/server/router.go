@@ -36,7 +36,11 @@ func NewRouter(
 
 	// Middleware
 	mux.Use(utils.NewRequestIDMiddleware(generateRequestID))
-	mux.Use(middleware.RealIP)
+	if len(config.TrustedProxies) == 0 {
+		mux.Use(middleware.ClientIPFromRemoteAddr)
+	} else {
+		mux.Use(middleware.ClientIPFromHeader("X-Real-IP", config.TrustedProxies...))
+	}
 	mux.Use(utils.NewLoggerMiddleware(logger))
 	mux.Use(utils.NewRecoverMiddleware())
 	mux.Use(utils.NewTimeoutMiddleware(config.RequestTimeout))

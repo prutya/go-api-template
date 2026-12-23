@@ -11,7 +11,7 @@ import (
 
 type EmailSendAttemptRepo interface {
 	Create(ctx context.Context) error
-	CountInRange(ctx context.Context, rangeStart time.Time, rangeEnd time.Time) (int, error)
+	CountInRange(ctx context.Context, rangeStart time.Time, rangeEnd time.Time) (int64, error)
 	DeleteBefore(ctx context.Context, before time.Time) error
 }
 
@@ -28,7 +28,7 @@ func (r *emailSendAttemptRepo) Create(ctx context.Context) error {
 	return err
 }
 
-func (r *emailSendAttemptRepo) CountInRange(ctx context.Context, rangeStart time.Time, rangeEnd time.Time) (int, error) {
+func (r *emailSendAttemptRepo) CountInRange(ctx context.Context, rangeStart time.Time, rangeEnd time.Time) (int64, error) {
 	return r.db.NewSelect().
 		Model((*models.EmailSendAttempt)(nil)).
 		Where("attempted_at >= ?", rangeStart).

@@ -4,6 +4,9 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+
+	"github.com/go-chi/chi/v5/middleware"
+
 	"prutya/go-api-template/internal/config"
 	"prutya/go-api-template/internal/handlers/account/account_utils"
 	"prutya/go-api-template/internal/handlers/utils"
@@ -38,7 +41,7 @@ func NewResetPasswordHandler(
 			reqBody.Token,
 			reqBody.NewPassword,
 			r.UserAgent(),
-			r.RemoteAddr,
+			middleware.GetClientIP(r.Context()),
 		)
 		if err != nil {
 			logger.MustWarnContext(r.Context(), "Password reset failed", "error", err.Error())

@@ -1,6 +1,6 @@
 # Go API app Template
 
-An opinionated DIY template for Golang JSON API applications
+An **opinionated** DIY template for Golang JSON API applications
 
 ![Build status](https://github.com/prutya/go-api-template/actions/workflows/main.yml/badge.svg)
 
@@ -8,7 +8,7 @@ An opinionated DIY template for Golang JSON API applications
 
 ### App
 - [x] Router ([chi](https://github.com/go-chi/chi))
-- [x] Real IP middleware ([chi](https://pkg.go.dev/github.com/go-chi/chi/middleware#RealIP))
+- [x] Client IP detection with [trusted proxies](docs/trusted-proxies.md)
 - [x] Request ID middleware
 - [x] Error recovery middleware
 - [x] CORS middleware ([chi](https://github.com/go-chi/cors))

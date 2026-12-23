@@ -32,9 +32,7 @@ func New(
 	sqldb.SetConnMaxLifetime(maxConnLifetime)
 	sqldb.SetConnMaxIdleTime(maxConnIdleTime)
 
-	db := bun.NewDB(sqldb, pgdialect.New())
-
-	db.AddQueryHook(QueryHook{})
+	db := bun.NewDB(sqldb, pgdialect.New()).WithQueryHook(QueryHook{})
 
 	return db, nil
 }

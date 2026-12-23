@@ -33,7 +33,7 @@ func checkGlobalLimit(
 		return err
 	}
 
-	if currentCount >= dailyGlobalLimit {
+	if currentCount >= int64(dailyGlobalLimit) {
 		logger.WarnContext(
 			ctx,
 			"Daily global email limit reached, no emails will be sent",
