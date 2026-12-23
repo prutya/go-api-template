@@ -19,10 +19,10 @@
   "idle_timeout": "0s",
 
   "database_url": "postgres://app_username:app_password@localhost:5432/app_database?sslmode=disable",
-  "database_max_open_conns": 20,
-  "database_max_idle_conns": 5,
-  "database_conn_max_lifetime": "30m",
-  "database_conn_max_idle_time": "5m",
+  "database_max_open_connections": 20,
+  "database_max_idle_connections": 5,
+  "database_max_connection_lifetime": "30m",
+  "database_max_connection_idle_time": "5m",
 
   "authentication_timing_attack_delay": "500ms",
   "authentication_refresh_token_ttl": "36h",

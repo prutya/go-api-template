@@ -32,7 +32,7 @@ An **opinionated** DIY template for Golang JSON API applications
 
 ### Misc
 - [x] Structured logger ([slog](https://go.dev/blog/slog))
-- [x] Configuration ([viper](https://github.com/spf13/viper))
+- [x] [Configuration](docs/configuration.md) ([viper](https://github.com/spf13/viper))
 
 ### Development and deployment
 - [x] Docker Compose setup for development
