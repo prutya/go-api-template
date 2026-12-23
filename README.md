@@ -41,14 +41,19 @@ An opinionated DIY template for Golang JSON API applications
 
 ## Prerequisites
 
-- [Install Go](https://go.dev/doc/install)
+- [Install mise](https://mise.jdx.dev/getting-started.html) and activate it in your shell
 - [Install Docker](https://docs.docker.com/get-started/)
 
 ## Running the app locally
 
-### 1. Install developer tools
+### 1. Install Go and Air
+
+From the project root, review and trust `mise.toml`, then install the tools.
+mise reads the Go version from `go.mod` and the Air version from `mise.toml`.
+
 ```sh
-./setup-dev.sh
+mise trust
+mise install
 ```
 
 ### 2. Install packages

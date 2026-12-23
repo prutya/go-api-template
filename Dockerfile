@@ -1,6 +1,6 @@
 ##### Base #####
 
-FROM golang:1.25.4-trixie AS base
+FROM golang:1.27.5-trixie AS base
 
 
 

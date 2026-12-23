@@ -10,4 +10,4 @@ app.json
 docker-compose.yml
 Dockerfile
 README.md
-setup-dev.sh
+mise.toml
