@@ -18,6 +18,10 @@ run = "docker compose up -d --wait postgres redis"
 description = "Stop PostgreSQL and Redis"
 run = "docker compose stop postgres redis"
 
+[tasks."dev:deps:down"]
+description = "Stop all containers"
+run = "docker compose down"
+
 # Connect through template1 because postgres is the database being managed.
 [tasks."db:create"]
 description = "Create the development database without running migrations"
