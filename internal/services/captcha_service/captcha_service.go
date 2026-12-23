@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"net/http"
 	"time"
 
@@ -42,13 +44,9 @@ func NewCaptchaService(
 	httpClient := &http.Client{
 		Transport: transport,
 		Timeout:   10 * time.Second,
-		CheckRedirect: func(req *http.Request, via []*http.Request) error {
-			// Maximum redirects
-			if len(via) >= 5 {
-				return http.ErrUseLastResponse
-			}
-
-			return nil
+		CheckRedirect: func(*http.Request, []*http.Request) error {
+			// A 307 or 308 could forward the secret to another endpoint.
+			return http.ErrUseLastResponse
 		},
 	}
 
@@ -74,26 +72,32 @@ type turnstilePartialResponse struct {
 func (s *captchaService) Verify(ctx context.Context, captchaResponse string, ip string) (bool, error) {
 	logger := logger.MustFromContext(ctx)
 
-	requestBody := &turnstileRequest{
+	requestBody := turnstileRequest{
 		Secret:   s.secretKey,
 		Response: captchaResponse,
 		RemoteIP: ip,
 	}
 
+	// #nosec G117 -- Turnstile requires the secret in the HTTPS verification request body.
 	jsonRequestBody, err := json.Marshal(requestBody)
 	if err != nil {
 		return false, err
 	}
 
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, s.baseURL+"/siteverify", bytes.NewReader(jsonRequestBody))
+	if err != nil {
+		return false, err
+	}
+	if req.URL.Scheme != "https" {
+		return false, errors.New("captcha verification requires HTTPS")
+	}
+	req.Header.Set("Content-Type", "application/json")
+
 	logger.DebugContext(ctx, "sending captcha verification request")
 
 	startTime := time.Now()
 
-	response, err := s.httpClient.Post(
-		s.baseURL+"/siteverify",
-		"application/json",
-		bytes.NewBuffer(jsonRequestBody),
-	)
+	response, err := s.httpClient.Do(req)
 	if err != nil {
 		return false, err
 	}
@@ -102,6 +106,10 @@ func (s *captchaService) Verify(ctx context.Context, captchaResponse string, ip 
 	requestDuration := time.Since(startTime)
 
 	logger.DebugContext(ctx, "captcha verification response", "status_code", response.StatusCode, "duration", requestDuration)
+
+	if response.StatusCode != http.StatusOK {
+		return false, fmt.Errorf("unexpected Turnstile verification status code %d", response.StatusCode)
+	}
 
 	responseBody := &turnstilePartialResponse{}
 	if err := json.NewDecoder(response.Body).Decode(responseBody); err != nil {

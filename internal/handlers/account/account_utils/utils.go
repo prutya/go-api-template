@@ -14,8 +14,8 @@ func SetRefreshTokenCookie(config *config.Config, w http.ResponseWriter, value s
 		Path:     config.AuthenticationRefreshTokenCookiePath,
 		Value:    value,
 		Expires:  expiresAt,
-		Secure:   config.AuthenticationRefreshTokenCookieSecure,
-		HttpOnly: config.AuthenticationRefreshTokenCookieHttpOnly,
+		Secure:   true,
+		HttpOnly: true,
 		SameSite: http.SameSiteStrictMode,
 	})
 }
