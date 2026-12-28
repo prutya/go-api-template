@@ -9,7 +9,7 @@ require (
 	github.com/gofrs/uuid/v5 v5.5.1
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/hibiken/asynq v0.26.0
-	github.com/jackc/pgx/v5 v5.13.0
+	github.com/jackc/pgx/v5 v5.14.0
 	github.com/scaleway/scaleway-sdk-go v1.44.0
 	github.com/spf13/viper v1.21.0
 	github.com/uptrace/bun v1.3.0
